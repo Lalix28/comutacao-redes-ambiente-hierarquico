@@ -1,0 +1,144 @@
+!============ EDGE-1 ============
+enable
+configure terminal
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show interfaces gi0/1 switchport
+
+!============ EDGE-2 ============
+enable
+configure terminal
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show interfaces gi0/1 switchport
+
+!============ EDGE-3 ============
+enable
+configure terminal
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show interfaces gi0/1 switchport
+
+!============ EDGE-4 ============
+enable
+configure terminal
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show interfaces gi0/1 switchport
+
+!============ DIST-1 ============
+enable
+configure terminal
+! VLANs precisam existir no switch para trafegar pelo trunk
+vlan 10
+ name Alunos
+exit
+vlan 20
+ name Visitantes
+exit
+interface range gi1/0/1 - 2 , gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show vlan brief
+
+!============ DIST-2 ============
+enable
+configure terminal
+! VLANs precisam existir no switch para trafegar pelo trunk
+vlan 10
+ name Alunos
+exit
+vlan 20
+ name Visitantes
+exit
+interface range gi1/0/1 - 2 , gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show vlan brief
+
+!============ CORE-1 ============
+enable
+configure terminal
+! VLANs precisam existir no switch para trafegar pelo trunk
+vlan 10
+ name Alunos
+exit
+vlan 20
+ name Visitantes
+exit
+interface range gi1/0/1 - 4 , gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show vlan brief
+
+!============ CORE-2 ============
+enable
+configure terminal
+! VLANs precisam existir no switch para trafegar pelo trunk
+vlan 10
+ name Alunos
+exit
+vlan 20
+ name Visitantes
+exit
+interface range gi1/0/1 - 4 , gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show interfaces trunk
+show vlan brief
+
