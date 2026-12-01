@@ -1,13 +1,16 @@
 # Avaliação 08 – Agregação de links (EtherChannel / LACP) com trunk
 
-**Objetivo:** agregar os enlaces paralelos do ambiente hierárquico em canais lógicos (**Port-channels**):
+**Objetivo (AVA):** configurar canais de agregação de links (Link Aggregation / EtherChannel) no ambiente hierárquico:
 
-- **2 Gbps** entre cada switch de distribuição e o seu núcleo (2 × 1 Gbps);
-- **4 Gbps** entre os dois switches de núcleo (4 × 1 Gbps);
-- os Port-channels operam como **trunk 802.1Q** transportando as VLANs 10 e 20;
-- validação de ponta a ponta com **ping** e **tracert** entre ramos opostos da topologia.
+- ligações agregadas de **2 Gbps** entre cada switch de **distribuição** e o seu **núcleo** (2 × 1 Gbps);
+- ligação agregada de **4 Gbps** entre os dois switches de **núcleo** (4 × 1 Gbps);
+- as portas lógicas resultantes (**Port-channels**) configuradas como **trunk** 802.1Q (VLANs 10 e 20);
+- validação com **ping** e **tracert** de ponta a ponta: origem em um switch de borda, passando por distribuição e
+  núcleo, cruzando para o outro núcleo, distribuição e borda até o destino.
 
-Arquivo da simulação: [`Avaliacao08_EtherChannel_Trunk.pkt`](./Avaliacao08_EtherChannel_Trunk.pkt) (contém as Avaliações 06 + 07 + EtherChannels)
+Topologia montada **conforme o diagrama do AVA**: Router0, Switch0/Switch0(1) no núcleo, Switch2/Switch3 na distribuição e Switch8, Switch8(1), Switch8(1)(1), Switch8(1)(2) no acesso, com Server0, PC0…PC3 e Laptop0…Laptop3. Todos os switches são **Switch-PT** genéricos, como no diagrama.
+
+Arquivo da simulação: [`Avaliacao08_EtherChannel_Trunk.pkt`](./Avaliacao08_EtherChannel_Trunk.pkt). Ele contém as Avaliações 06 e 07 mais os EtherChannels.
 
 ## 1. Diagrama atualizado (portas e grupos de agregação)
 
@@ -15,240 +18,242 @@ Arquivo da simulação: [`Avaliacao08_EtherChannel_Trunk.pkt`](./Avaliacao08_Eth
 
 ## 2. Conceitos
 
-- **Agregação de links (IEEE 802.3ad / 802.1AX):** várias interfaces físicas de mesma velocidade, duplex e
-  configuração de switchport viram uma única interface lógica (**Port-channel**). A banda é somada
-  (2 × 1 Gbps = 2 Gbps; 4 × 1 Gbps = 4 Gbps), o tráfego é **balanceado** por fluxo (hash de MAC/IP) e há
-  **redundância**: se um cabo cai, o canal continua com os demais.
-- **STP + EtherChannel:** o Spanning Tree enxerga o Port-channel como **um único enlace**. Assim, nenhum dos
-  enlaces paralelos fica bloqueado, ao contrário do que acontecia na Avaliação 07.
-- **Protocolos de negociação:**
-
-| Protocolo | Padrão | Modos | Forma canal quando |
-|---|---|---|---|
-| **LACP** | Aberto (IEEE 802.3ad) | `active` / `passive` | active–active ou active–passive |
-| **PAgP** | Proprietário Cisco | `desirable` / `auto` | desirable–desirable ou desirable–auto |
-| Estático | — | `on` | on–on (sem negociação) |
-
-  Foi usado **LACP em modo `active` nas duas pontas**, por ser padrão aberto e negociar ativamente o canal.
-- **Trunk no Port-channel:** a configuração de trunk (`encapsulation dot1q`, `mode trunk`, `allowed vlan`) fica na
-  interface lógica `Port-channel` e também é repetida nas interfaces-membro, já que todos os membros precisam ter
-  configuração idêntica.
+- **Agregação de links (IEEE 802.3ad / 802.1AX):** várias interfaces físicas de mesma velocidade, duplex e modo de
+  switchport formam uma única interface lógica (**Port-channel**). A banda se soma (2 × 1 Gbps = 2 Gbps;
+  4 × 1 Gbps = 4 Gbps), o tráfego é balanceado entre os membros e, se um cabo cai, os outros continuam (redundância).
+- **STP e EtherChannel:** o Spanning Tree enxerga o Port-channel como **um único enlace**. Por isso, os cabos paralelos
+  deixam de ser bloqueados (na Avaliação 07, só um deles encaminhava).
+- **PAgP × LACP:** PAgP é proprietário da Cisco (`desirable`/`auto`). **LACP** é o padrão aberto (`active`/`passive`).
+  Foi usado **LACP `active`** nas duas pontas.
+- **Port-channel em trunk:** a configuração de trunk vai na interface `Port-channel`, e os membros herdam essa configuração.
+- **Módulos Gigabit no Switch-PT:** como o Switch-PT vem só com portas de 100 Mbps, foram instalados módulos
+  **PT-SWITCH-NM-1CGE** (cobre 1 Gbps) entre os núcleos e **PT-SWITCH-NM-1FGE** (fibra 1 Gbps) entre núcleo e distribuição.
 
 ## 3. Documentação técnica
 
 ### 3.1 VLANs
 
-| VLAN ID | Nome | Uso | Portas de acesso |
-|---|---|---|---|
-| 10 | `Alunos` | Computadores dos alunos | Portas **ímpares** Fa0/1, 0/3, …, 0/23 dos switches EDGE |
-| 20 | `Visitantes` | Notebooks de visitantes | Portas **pares** Fa0/2, 0/4, …, 0/24 dos switches EDGE |
-| 1 | `default` | Gerência / não utilizada pelos hosts | — |
-
+| VLAN ID | Nome | Transportada nos Port-channels |
+|---|---|---|
+| 10 | `Alunos` | sim |
+| 20 | `Visitantes` | sim |
 
 ### 3.2 Interfaces lógicas (Port-channels)
 
-| Port-channel | Ponta A (membros) | Ponta B (membros) | Membros | Capacidade | Protocolo | Modo |
-|---|---|---|---|---|---|---|
-| **Po1** | CORE-1 Gi1/0/1–Gi1/0/4 | CORE-2 Gi1/0/1–Gi1/0/4 | 4 × 1 Gbps | **4 Gbps** | LACP active/active | trunk 10,20 |
-| **Po2** | CORE-1 Gi1/1/1–Gi1/1/2 | DIST-1 Gi1/1/1–Gi1/1/2 | 2 × 1 Gbps (fibra) | **2 Gbps** | LACP active/active | trunk 10,20 |
-| **Po3** | CORE-2 Gi1/1/1–Gi1/1/2 | DIST-2 Gi1/1/1–Gi1/1/2 | 2 × 1 Gbps (fibra) | **2 Gbps** | LACP active/active | trunk 10,20 |
+| Port-channel | Entre | Membros (cada ponta) | Capacidade | Protocolo | Modo |
+|---|---|---|---|---|---|
+| **Po1** | Switch0 ↔ Switch0(1) | Gi6/1, Gi7/1, Gi8/1, Gi9/1 | **4 Gbps** | LACP active | trunk 10,20 |
+| **Po2** | Switch0 ↔ Switch2 | Gi4/1, Gi5/1 (fibra) | **2 Gbps** | LACP active | trunk 10,20 |
+| **Po3** | Switch0(1) ↔ Switch3 | Gi4/1, Gi5/1 (fibra) | **2 Gbps** | LACP active | trunk 10,20 |
 
-Os enlaces de borda (DIST ↔ EDGE) têm um único cabo cada e seguem como **trunk 802.1Q simples** (Gi1/0/1–2 ↔ Gi0/1).
+Os enlaces distribuição ↔ acesso têm um único cabo cada (como no diagrama do AVA), então continuam como trunk simples
+(Fa0/1 e Fa1/1 na distribuição, Fa0/1 no acesso).
 
 ### 3.3 Interfaces físicas
 
-| Enlace | Interface A | Interface B | Meio |
+| Enlace | Portas | Meio | Velocidade |
 |---|---|---|---|
-| CORE-1 ↔ CORE-2 | Gi1/0/1, Gi1/0/2, Gi1/0/3, Gi1/0/4 | Gi1/0/1, Gi1/0/2, Gi1/0/3, Gi1/0/4 | 4 × cobre 1 Gbps |
-| CORE-1 ↔ DIST-1 | Gi1/1/1, Gi1/1/2 | Gi1/1/1, Gi1/1/2 | 2 × fibra 1 Gbps |
-| CORE-2 ↔ DIST-2 | Gi1/1/1, Gi1/1/2 | Gi1/1/1, Gi1/1/2 | 2 × fibra 1 Gbps |
-| DIST-1 ↔ EDGE-1 | Gi1/0/1 | Gi0/1 | cobre 1 Gbps |
-| DIST-1 ↔ EDGE-2 | Gi1/0/2 | Gi0/1 | cobre 1 Gbps |
-| DIST-2 ↔ EDGE-3 | Gi1/0/1 | Gi0/1 | cobre 1 Gbps |
-| DIST-2 ↔ EDGE-4 | Gi1/0/2 | Gi0/1 | cobre 1 Gbps |
-| R1 ↔ CORE-1 | Fa0/0 (192.168.10.1/24) | Gi1/0/23 | cobre (fora do escopo) |
-| R1 ↔ CORE-2 | Fa0/1 | Gi1/0/23 | cobre (fora do escopo) |
-
+| Router0 ↔ Switch0 | Fa0/0 ↔ Fa0/1 | cobre direto | 100 Mbps |
+| Router0 ↔ Switch0(1) | Fa1/0 ↔ Fa0/1 | cobre direto | 100 Mbps |
+| Switch0 ↔ Switch0(1) | Gi6/1, Gi7/1, Gi8/1, Gi9/1 ↔ mesmas portas | cobre cruzado (4 cabos) | 4 × 1 Gbps |
+| Switch0 ↔ Switch2 | Gi4/1, Gi5/1 ↔ Gi4/1, Gi5/1 | fibra multimodo (2 cabos) | 2 × 1 Gbps |
+| Switch0(1) ↔ Switch3 | Gi4/1, Gi5/1 ↔ Gi4/1, Gi5/1 | fibra multimodo (2 cabos) | 2 × 1 Gbps |
+| Switch2 ↔ Switch8 | Fa0/1 ↔ Fa0/1 | cobre cruzado | 100 Mbps |
+| Switch2 ↔ Switch8(1) | Fa1/1 ↔ Fa0/1 | cobre cruzado | 100 Mbps |
+| Switch3 ↔ Switch8(1)(1) | Fa0/1 ↔ Fa0/1 | cobre cruzado | 100 Mbps |
+| Switch3 ↔ Switch8(1)(2) | Fa1/1 ↔ Fa0/1 | cobre cruzado | 100 Mbps |
 
 ### 3.4 Hosts
 
-| Switch | Porta | Host | IP | VLAN |
+| Switch de acesso | Porta | Host | IP | VLAN |
 |---|---|---|---|---|
-| EDGE-1 | Fa0/1 | PC-1 | 192.168.10.11 | 10 – Alunos |
-| EDGE-1 | Fa0/2 | NOTEBOOK-1 | 192.168.10.21 | 20 – Visitantes |
-| EDGE-2 | Fa0/1 | PC-2 | 192.168.10.12 | 10 – Alunos |
-| EDGE-2 | Fa0/2 | NOTEBOOK-2 | 192.168.10.22 | 20 – Visitantes |
-| EDGE-3 | Fa0/1 | PC-3 | 192.168.10.13 | 10 – Alunos |
-| EDGE-3 | Fa0/2 | NOTEBOOK-3 | 192.168.10.23 | 20 – Visitantes |
-| EDGE-4 | Fa0/1 | PC-4 | 192.168.10.14 | 10 – Alunos |
-| EDGE-4 | Fa0/2 | NOTEBOOK-4 | 192.168.10.24 | 20 – Visitantes |
-| EDGE-4 | Fa0/3 | SERVER-1 | 192.168.10.100 | 10 – Alunos (porta ímpar) |
+| Switch8 | Fa3/1 | Server0 | 192.168.10.100 | 10 – Alunos |
+| Switch8 | Fa1/1 | PC0 | 192.168.10.11 | 10 – Alunos |
+| Switch8 | Fa2/1 | Laptop0 | 192.168.10.21 | 20 – Visitantes |
+| Switch8(1) | Fa1/1 | PC1 | 192.168.10.12 | 10 – Alunos |
+| Switch8(1) | Fa2/1 | Laptop1 | 192.168.10.22 | 20 – Visitantes |
+| Switch8(1)(1) | Fa1/1 | PC2 | 192.168.10.13 | 10 – Alunos |
+| Switch8(1)(1) | Fa2/1 | Laptop2 | 192.168.10.23 | 20 – Visitantes |
+| Switch8(1)(2) | Fa1/1 | PC3 | 192.168.10.14 | 10 – Alunos |
+| Switch8(1)(2) | Fa2/1 | Laptop3 | 192.168.10.24 | 20 – Visitantes |
 
+### 3.5 Equipamentos
+
+| Camada | Dispositivo (nome no AVA) | Modelo | Hostname IOS |
+|---|---|---|---|
+| Roteamento | Router0 | Router-PT | Router0 |
+| Núcleo | Switch0, Switch0(1) | Switch-PT (genérico) | Switch0, Switch0-1 |
+| Distribuição | Switch2, Switch3 | Switch-PT (genérico) | Switch2, Switch3 |
+| Acesso | Switch8, Switch8(1), Switch8(1)(1), Switch8(1)(2) | Switch-PT (genérico) | Switch8, Switch8-1, Switch8-1-1, Switch8-1-2 |
+| Hosts | Server0, PC0…PC3, Laptop0…Laptop3 | Server-PT, PC-PT, Laptop-PT | — |
+
+> O IOS não aceita parênteses no `hostname`; por isso, Switch0(1) usa o hostname `Switch0-1`, e assim por diante.
+> O nome exibido no Packet Tracer é igual ao do diagrama do AVA.
+
+**Módulos dos Switch-PT** (slots 0 a 9; a porta de cada slot é `<slot>/1`):
+
+| Switch | Fa0/1 – Fa3/1 | Slots 4 e 5 | Slots 6 a 9 |
+|---|---|---|---|
+| Núcleo | PT-SWITCH-NM-1CFE (cobre 100 Mbps) | PT-SWITCH-NM-1FGE → **Gi4/1, Gi5/1** (fibra 1 Gbps) | PT-SWITCH-NM-1CGE → **Gi6/1 – Gi9/1** (cobre 1 Gbps) |
+| Distribuição | PT-SWITCH-NM-1CFE | PT-SWITCH-NM-1FGE → **Gi4/1, Gi5/1** (fibra 1 Gbps) | vazios |
+| Acesso | PT-SWITCH-NM-1CFE | PT-SWITCH-NM-1FFE (Fa4/1, Fa5/1) | vazios |
+
+Acesso aos switches: senha de console `cisco` e `enable secret` igual ao das atividades anteriores.
 
 ## 4. Comandos Cisco IOS (sequência completa)
 
-Pré-requisito: configurações das Avaliações [06](../avaliacao-06-vlans-acesso/README.md) e [07](../avaliacao-07-trunk-8021q/README.md).
-Configure as **duas pontas** de cada canal.
-
-#### CORE-1
+Aplicar **depois** das Avaliações 06 e 07. Arquivo completo: [`comandos-ios.txt`](./comandos-ios.txt).
 
 ```text
+!============ Switch0 ============
 enable
 configure terminal
-! --- Port-channel1: CORE-1 <-> CORE-2 (4 Gbps) ---
-interface range gi1/0/1 - 4
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
+! --- Port-channel 1: 4 Gbps (4 x 1 Gbps) ---
+interface GigabitEthernet6/1
  channel-group 1 mode active
 exit
-interface port-channel 1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
-exit
-! --- Port-channel2: CORE-1 <-> DIST-1 (2 Gbps) ---
-interface range gi1/1/1 - 2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
- channel-group 2 mode active
-exit
-interface port-channel 2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
-exit
-end
-copy running-config startup-config
-
-! Verificacao
-show etherchannel summary
-show interfaces trunk
-show spanning-tree vlan 10
-```
-
-#### CORE-2
-
-```text
-enable
-configure terminal
-! --- Port-channel1: CORE-2 <-> CORE-1 (4 Gbps) ---
-interface range gi1/0/1 - 4
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
+interface GigabitEthernet7/1
  channel-group 1 mode active
 exit
-interface port-channel 1
- switchport trunk encapsulation dot1q
+interface GigabitEthernet8/1
+ channel-group 1 mode active
+exit
+interface GigabitEthernet9/1
+ channel-group 1 mode active
+exit
+interface Port-channel1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
-! --- Port-channel3: CORE-2 <-> DIST-2 (2 Gbps) ---
-interface range gi1/1/1 - 2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
- channel-group 3 mode active
-exit
-interface port-channel 3
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
-exit
-end
-copy running-config startup-config
-
-! Verificacao
-show etherchannel summary
-show interfaces trunk
-show spanning-tree vlan 10
-```
-
-#### DIST-1
-
-```text
-enable
-configure terminal
-! --- Port-channel2: DIST-1 <-> CORE-1 (2 Gbps) ---
-interface range gi1/1/1 - 2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20
+! --- Port-channel 2: 2 Gbps (2 x 1 Gbps) ---
+interface GigabitEthernet4/1
  channel-group 2 mode active
 exit
-interface port-channel 2
- switchport trunk encapsulation dot1q
+interface GigabitEthernet5/1
+ channel-group 2 mode active
+exit
+interface Port-channel2
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show etherchannel summary
-show interfaces trunk
-show spanning-tree vlan 10
-```
-
-#### DIST-2
-
-```text
+!============ Switch0(1) ============
 enable
 configure terminal
-! --- Port-channel3: DIST-2 <-> CORE-2 (2 Gbps) ---
-interface range gi1/1/1 - 2
- switchport trunk encapsulation dot1q
+! --- Port-channel 1: 4 Gbps (4 x 1 Gbps) ---
+interface GigabitEthernet6/1
+ channel-group 1 mode active
+exit
+interface GigabitEthernet7/1
+ channel-group 1 mode active
+exit
+interface GigabitEthernet8/1
+ channel-group 1 mode active
+exit
+interface GigabitEthernet9/1
+ channel-group 1 mode active
+exit
+interface Port-channel1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
+exit
+! --- Port-channel 3: 2 Gbps (2 x 1 Gbps) ---
+interface GigabitEthernet4/1
  channel-group 3 mode active
 exit
-interface port-channel 3
- switchport trunk encapsulation dot1q
+interface GigabitEthernet5/1
+ channel-group 3 mode active
+exit
+interface Port-channel3
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
+!============ Switch2 ============
+enable
+configure terminal
+! --- Port-channel 2: 2 Gbps (2 x 1 Gbps) ---
+interface GigabitEthernet4/1
+ channel-group 2 mode active
+exit
+interface GigabitEthernet5/1
+ channel-group 2 mode active
+exit
+interface Port-channel2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+!============ Switch3 ============
+enable
+configure terminal
+! --- Port-channel 3: 2 Gbps (2 x 1 Gbps) ---
+interface GigabitEthernet4/1
+ channel-group 3 mode active
+exit
+interface GigabitEthernet5/1
+ channel-group 3 mode active
+exit
+interface Port-channel3
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! ===== Verificacao =====
 show etherchannel summary
 show interfaces trunk
-show spanning-tree vlan 10
+! ===== Testes (Command Prompt dos hosts) =====
+! PC0:     ping 192.168.10.14   /  tracert 192.168.10.14
+! Laptop0: ping 192.168.10.24   /  tracert 192.168.10.24
+! PC0:     ping 192.168.10.24   (deve FALHAR: VLANs diferentes)
 ```
-
 
 ## 5. Testes de conectividade ponta a ponta
 
-Caminho testado: **PC-1 → EDGE-1 → DIST-1 → Po2 → CORE-1 → Po1 → CORE-2 → Po3 → DIST-2 → EDGE-4 → PC-4**
-(linha verde tracejada no diagrama).
-
-| Origem | Destino | Comando (Desktop → Command Prompt) | Resultado esperado |
+| Origem | Destino | Caminho | Resultado esperado |
 |---|---|---|---|
-| PC-1 (VLAN 10) | PC-4 192.168.10.14 | `ping 192.168.10.14` | ✅ respostas (mesma VLAN) |
-| PC-1 (VLAN 10) | PC-4 192.168.10.14 | `tracert 192.168.10.14` | ✅ 1 salto: destino alcançado direto |
-| NOTEBOOK-1 (VLAN 20) | NOTEBOOK-4 192.168.10.24 | `ping 192.168.10.24` | ✅ respostas (mesma VLAN) |
-| PC-1 (VLAN 10) | SERVER-1 192.168.10.100 | `ping 192.168.10.100` | ✅ (SERVER-1 está na VLAN 10, Fa0/3) |
-| PC-1 (VLAN 10) | NOTEBOOK-4 192.168.10.24 | `ping 192.168.10.24` | ❌ falha: VLANs diferentes (isolamento correto) |
+| PC0 (Switch8) | PC3 192.168.10.14 (Switch8(1)(2)) | Switch8 → Switch2 → Po2 → Switch0 → Po1 → Switch0(1) → Po3 → Switch3 → Switch8(1)(2) | **sucesso** (VLAN 10) |
+| Laptop0 (Switch8) | Laptop3 192.168.10.24 (Switch8(1)(2)) | mesmo caminho | **sucesso** (VLAN 20) |
+| PC0 | Laptop3 192.168.10.24 | — | **falha** (VLANs diferentes, sem roteamento entre VLANs) |
 
-> O `tracert` mostra **um único salto** porque todo o caminho é **comutado na camada 2**: os switches não aparecem
-> no tracert, já que não decrementam TTL. Para confirmar que o quadro realmente passa por distribuição e núcleo, use
-> o **modo Simulation** do Packet Tracer (filtro ICMP) e acompanhe o PDU, ou rode
-> `show mac address-table dynamic vlan 10` em cada switch: o MAC do PC-4 aparece aprendido pelas interfaces Po2/Po1/Po3.
+O `tracert` mostra **um único salto** até o destino, porque todo o caminho é de camada 2 (switches não aparecem no tracert).
 
-Verificações nos switches:
+## Evidências
 
-```text
-CORE-1# show etherchannel summary
-Group  Port-channel  Protocol    Ports
-------+-------------+-----------+----------------------------------------------
-1      Po1(SU)           LACP   Gig1/0/1(P) Gig1/0/2(P) Gig1/0/3(P) Gig1/0/4(P)
-2      Po2(SU)           LACP   Gig1/1/1(P) Gig1/1/2(P)
+Prints feitos no Cisco Packet Tracer 9.0 com o arquivo desta pasta.
 
-CORE-1# show interfaces trunk      -> Po1 e Po2 em trunking, 802.1q, VLANs 10,20
-CORE-1# show interfaces port-channel 1   -> BW 4000000 Kbit (4 Gbps)
-DIST-1# show interfaces port-channel 2   -> BW 2000000 Kbit (2 Gbps)
-```
+**Topologia no Packet Tracer**
 
-`SU` = camada 2 (S) em uso (U); `P` = porta agregada ao canal.
+![Topologia no Packet Tracer](./prints/01_topologia.png)
+
+**Switch0 – show etherchannel summary: Po1(SU) 4 portas e Po2(SU) 2 portas, LACP**
+
+![Switch0 – show etherchannel summary: Po1(SU) 4 portas e Po2(SU) 2 portas, LACP](./prints/02_switch0_etherchannel_summary.png)
+
+**Switch0(1) – show etherchannel summary: Po1(SU) e Po3(SU)**
+
+![Switch0(1) – show etherchannel summary: Po1(SU) e Po3(SU)](./prints/03_switch0-1_etherchannel_summary.png)
+
+**Switch0 – show interfaces trunk: Po1 e Po2 em trunk 10,20**
+
+![Switch0 – show interfaces trunk: Po1 e Po2 em trunk 10,20](./prints/04_switch0_port-channels_trunk.png)
+
+**PC0 → PC3 (192.168.10.14): ping com 0% de perda**
+
+![PC0 → PC3 (192.168.10.14): ping com 0% de perda](./prints/05_pc0_ping_pc3.png)
+
+**PC0: tracert até PC3 e ping para Laptop3 (VLAN diferente) falhando, como esperado**
+
+![PC0: tracert até PC3 e ping para Laptop3 (VLAN diferente) falhando, como esperado](./prints/06_pc0_tracert_pc3_e_ping_laptop3_falha.png)
+
+**Laptop0 → Laptop3 (192.168.10.24): ping e tracert com sucesso**
+
+![Laptop0 → Laptop3 (192.168.10.24): ping e tracert com sucesso](./prints/07_laptop0_ping_tracert_laptop3.png)

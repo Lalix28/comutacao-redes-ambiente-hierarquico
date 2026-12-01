@@ -16,10 +16,14 @@ Simulações feitas no **Cisco Packet Tracer 9.0**.
 
 ![Topologia](./avaliacao-08-etherchannel/topologia.svg)
 
-| Camada | Dispositivo | Modelo |
+| Camada | Dispositivo (nome no AVA) | Modelo |
 |---|---|---|
-| Borda (WAN) | R1 | Roteador Cisco 2811 |
-| Núcleo | CORE-1, CORE-2 | Switch multicamada Catalyst 3650-24PS |
-| Distribuição | DIST-1, DIST-2 | Switch multicamada Catalyst 3650-24PS |
-| Acesso | EDGE-1, EDGE-2, EDGE-3, EDGE-4 | Switch Catalyst 2960-24TT |
-| Hosts | PC-1…PC-4, NOTEBOOK-1…NOTEBOOK-4, SERVER-1 | PC-PT, Laptop-PT, Server-PT |
+| Roteamento | Router0 | Router-PT |
+| Núcleo | Switch0, Switch0(1) | Switch-PT (módulos Gigabit cobre e fibra) |
+| Distribuição | Switch2, Switch3 | Switch-PT (módulos Gigabit fibra) |
+| Acesso | Switch8, Switch8(1), Switch8(1)(1), Switch8(1)(2) | Switch-PT |
+| Hosts | Server0, PC0…PC3, Laptop0…Laptop3 | Server-PT, PC-PT, Laptop-PT |
+
+A topologia segue o **diagrama publicado no AVA** para as Avaliações 06, 07 e 08: mesmos dispositivos, nomes e
+disposição. A rede dos hosts é 192.168.10.0/24: PCs .11–.14, Laptops .21–.24, Server0 .100, gateway .1 (Router0).
+Cada pasta tem uma seção **Evidências** com prints do Packet Tracer.

@@ -1,4 +1,4 @@
-!============ EDGE-1 ============
+!============ Switch8 ============
 enable
 configure terminal
 ! --- Criacao e nomeacao das VLANs ---
@@ -8,37 +8,33 @@ exit
 vlan 20
  name Visitantes
 exit
-! --- VLAN 10 Alunos - portas impares (PCs) ---
-interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9
+! --- VLAN 10 Alunos - portas impares (PCs / servidor) ---
+interface FastEthernet1/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/11 , fa0/13 , fa0/15 , fa0/17 , fa0/19
+exit
+interface FastEthernet3/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/21 , fa0/23
+exit
+interface FastEthernet5/1
  switchport mode access
  switchport access vlan 10
 exit
 ! --- VLAN 20 Visitantes - portas pares (notebooks) ---
-interface range fa0/2 , fa0/4 , fa0/6 , fa0/8 , fa0/10
- switchport mode access
- switchport access vlan 20
-interface range fa0/12 , fa0/14 , fa0/16 , fa0/18 , fa0/20
- switchport mode access
- switchport access vlan 20
-interface range fa0/22 , fa0/24
+interface FastEthernet2/1
  switchport mode access
  switchport access vlan 20
 exit
+interface FastEthernet4/1
+ switchport mode access
+ switchport access vlan 20
+exit
+! Fa0/1 = uplink para a distribuicao (fica para a Avaliacao 07)
 end
 copy running-config startup-config
 
-! Verificacao
-show vlan brief
-show interfaces fa0/1 switchport
-show interfaces fa0/2 switchport
-
-!============ EDGE-2 ============
+!============ Switch8(1) ============
 enable
 configure terminal
 ! --- Criacao e nomeacao das VLANs ---
@@ -48,37 +44,33 @@ exit
 vlan 20
  name Visitantes
 exit
-! --- VLAN 10 Alunos - portas impares (PCs) ---
-interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9
+! --- VLAN 10 Alunos - portas impares (PCs / servidor) ---
+interface FastEthernet1/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/11 , fa0/13 , fa0/15 , fa0/17 , fa0/19
+exit
+interface FastEthernet3/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/21 , fa0/23
+exit
+interface FastEthernet5/1
  switchport mode access
  switchport access vlan 10
 exit
 ! --- VLAN 20 Visitantes - portas pares (notebooks) ---
-interface range fa0/2 , fa0/4 , fa0/6 , fa0/8 , fa0/10
- switchport mode access
- switchport access vlan 20
-interface range fa0/12 , fa0/14 , fa0/16 , fa0/18 , fa0/20
- switchport mode access
- switchport access vlan 20
-interface range fa0/22 , fa0/24
+interface FastEthernet2/1
  switchport mode access
  switchport access vlan 20
 exit
+interface FastEthernet4/1
+ switchport mode access
+ switchport access vlan 20
+exit
+! Fa0/1 = uplink para a distribuicao (fica para a Avaliacao 07)
 end
 copy running-config startup-config
 
-! Verificacao
-show vlan brief
-show interfaces fa0/1 switchport
-show interfaces fa0/2 switchport
-
-!============ EDGE-3 ============
+!============ Switch8(1)(1) ============
 enable
 configure terminal
 ! --- Criacao e nomeacao das VLANs ---
@@ -88,37 +80,33 @@ exit
 vlan 20
  name Visitantes
 exit
-! --- VLAN 10 Alunos - portas impares (PCs) ---
-interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9
+! --- VLAN 10 Alunos - portas impares (PCs / servidor) ---
+interface FastEthernet1/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/11 , fa0/13 , fa0/15 , fa0/17 , fa0/19
+exit
+interface FastEthernet3/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/21 , fa0/23
+exit
+interface FastEthernet5/1
  switchport mode access
  switchport access vlan 10
 exit
 ! --- VLAN 20 Visitantes - portas pares (notebooks) ---
-interface range fa0/2 , fa0/4 , fa0/6 , fa0/8 , fa0/10
- switchport mode access
- switchport access vlan 20
-interface range fa0/12 , fa0/14 , fa0/16 , fa0/18 , fa0/20
- switchport mode access
- switchport access vlan 20
-interface range fa0/22 , fa0/24
+interface FastEthernet2/1
  switchport mode access
  switchport access vlan 20
 exit
+interface FastEthernet4/1
+ switchport mode access
+ switchport access vlan 20
+exit
+! Fa0/1 = uplink para a distribuicao (fica para a Avaliacao 07)
 end
 copy running-config startup-config
 
-! Verificacao
-show vlan brief
-show interfaces fa0/1 switchport
-show interfaces fa0/2 switchport
-
-!============ EDGE-4 ============
+!============ Switch8(1)(2) ============
 enable
 configure terminal
 ! --- Criacao e nomeacao das VLANs ---
@@ -128,33 +116,33 @@ exit
 vlan 20
  name Visitantes
 exit
-! --- VLAN 10 Alunos - portas impares (PCs) ---
-interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9
+! --- VLAN 10 Alunos - portas impares (PCs / servidor) ---
+interface FastEthernet1/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/11 , fa0/13 , fa0/15 , fa0/17 , fa0/19
+exit
+interface FastEthernet3/1
  switchport mode access
  switchport access vlan 10
-interface range fa0/21 , fa0/23
+exit
+interface FastEthernet5/1
  switchport mode access
  switchport access vlan 10
 exit
 ! --- VLAN 20 Visitantes - portas pares (notebooks) ---
-interface range fa0/2 , fa0/4 , fa0/6 , fa0/8 , fa0/10
- switchport mode access
- switchport access vlan 20
-interface range fa0/12 , fa0/14 , fa0/16 , fa0/18 , fa0/20
- switchport mode access
- switchport access vlan 20
-interface range fa0/22 , fa0/24
+interface FastEthernet2/1
  switchport mode access
  switchport access vlan 20
 exit
+interface FastEthernet4/1
+ switchport mode access
+ switchport access vlan 20
+exit
+! Fa0/1 = uplink para a distribuicao (fica para a Avaliacao 07)
 end
 copy running-config startup-config
 
-! Verificacao
+! ===== Verificacao =====
 show vlan brief
-show interfaces fa0/1 switchport
-show interfaces fa0/2 switchport
-
+show interfaces FastEthernet1/1 switchport
+show interfaces FastEthernet2/1 switchport

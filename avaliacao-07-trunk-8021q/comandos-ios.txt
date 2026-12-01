@@ -1,144 +1,183 @@
-!============ EDGE-1 ============
+!============ Switch8 ============
 enable
 configure terminal
-interface gi0/1
+! --- Uplink para a distribuicao ---
+interface FastEthernet0/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show interfaces gi0/1 switchport
-
-!============ EDGE-2 ============
+!============ Switch8(1) ============
 enable
 configure terminal
-interface gi0/1
+! --- Uplink para a distribuicao ---
+interface FastEthernet0/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show interfaces gi0/1 switchport
-
-!============ EDGE-3 ============
+!============ Switch8(1)(1) ============
 enable
 configure terminal
-interface gi0/1
+! --- Uplink para a distribuicao ---
+interface FastEthernet0/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show interfaces gi0/1 switchport
-
-!============ EDGE-4 ============
+!============ Switch8(1)(2) ============
 enable
 configure terminal
-interface gi0/1
+! --- Uplink para a distribuicao ---
+interface FastEthernet0/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show interfaces gi0/1 switchport
-
-!============ DIST-1 ============
+!============ Switch2 ============
 enable
 configure terminal
-! VLANs precisam existir no switch para trafegar pelo trunk
+! --- Criacao e nomeacao das VLANs ---
 vlan 10
  name Alunos
 exit
 vlan 20
  name Visitantes
 exit
-interface range gi1/0/1 - 2 , gi1/1/1 - 2
- switchport trunk encapsulation dot1q
+! --- Trunks para o acesso (cobre) e para o nucleo (fibra) ---
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface FastEthernet1/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet4/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet5/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show vlan brief
-
-!============ DIST-2 ============
+!============ Switch3 ============
 enable
 configure terminal
-! VLANs precisam existir no switch para trafegar pelo trunk
+! --- Criacao e nomeacao das VLANs ---
 vlan 10
  name Alunos
 exit
 vlan 20
  name Visitantes
 exit
-interface range gi1/0/1 - 2 , gi1/1/1 - 2
- switchport trunk encapsulation dot1q
+! --- Trunks para o acesso (cobre) e para o nucleo (fibra) ---
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface FastEthernet1/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet4/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet5/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show vlan brief
-
-!============ CORE-1 ============
+!============ Switch0 ============
 enable
 configure terminal
-! VLANs precisam existir no switch para trafegar pelo trunk
+! --- Criacao e nomeacao das VLANs ---
 vlan 10
  name Alunos
 exit
 vlan 20
  name Visitantes
 exit
-interface range gi1/0/1 - 4 , gi1/1/1 - 2
- switchport trunk encapsulation dot1q
+! --- Trunks para a distribuicao (fibra Gi4/1-5/1) e entre nucleos (Gi6/1-9/1) ---
+interface GigabitEthernet4/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet5/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet6/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet7/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet8/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet9/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
-show interfaces trunk
-show vlan brief
-
-!============ CORE-2 ============
+!============ Switch0(1) ============
 enable
 configure terminal
-! VLANs precisam existir no switch para trafegar pelo trunk
+! --- Criacao e nomeacao das VLANs ---
 vlan 10
  name Alunos
 exit
 vlan 20
  name Visitantes
 exit
-interface range gi1/0/1 - 4 , gi1/1/1 - 2
- switchport trunk encapsulation dot1q
+! --- Trunks para a distribuicao (fibra Gi4/1-5/1) e entre nucleos (Gi6/1-9/1) ---
+interface GigabitEthernet4/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet5/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet6/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet7/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet8/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface GigabitEthernet9/1
  switchport mode trunk
  switchport trunk allowed vlan 10,20
 exit
 end
 copy running-config startup-config
 
-! Verificacao
+! ===== Verificacao =====
 show interfaces trunk
 show vlan brief
-
