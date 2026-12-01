@@ -1,0 +1,116 @@
+!============ CORE-1 ============
+enable
+configure terminal
+! --- Port-channel1: CORE-1 <-> CORE-2 (4 Gbps) ---
+interface range gi1/0/1 - 4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 1 mode active
+exit
+interface port-channel 1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+! --- Port-channel2: CORE-1 <-> DIST-1 (2 Gbps) ---
+interface range gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 2 mode active
+exit
+interface port-channel 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show etherchannel summary
+show interfaces trunk
+show spanning-tree vlan 10
+
+!============ CORE-2 ============
+enable
+configure terminal
+! --- Port-channel1: CORE-2 <-> CORE-1 (4 Gbps) ---
+interface range gi1/0/1 - 4
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 1 mode active
+exit
+interface port-channel 1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+! --- Port-channel3: CORE-2 <-> DIST-2 (2 Gbps) ---
+interface range gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 3 mode active
+exit
+interface port-channel 3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show etherchannel summary
+show interfaces trunk
+show spanning-tree vlan 10
+
+!============ DIST-1 ============
+enable
+configure terminal
+! --- Port-channel2: DIST-1 <-> CORE-1 (2 Gbps) ---
+interface range gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 2 mode active
+exit
+interface port-channel 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show etherchannel summary
+show interfaces trunk
+show spanning-tree vlan 10
+
+!============ DIST-2 ============
+enable
+configure terminal
+! --- Port-channel3: DIST-2 <-> CORE-2 (2 Gbps) ---
+interface range gi1/1/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 3 mode active
+exit
+interface port-channel 3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+! Verificacao
+show etherchannel summary
+show interfaces trunk
+show spanning-tree vlan 10
+
